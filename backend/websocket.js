@@ -26,21 +26,23 @@ export function setupWebSocket(server) {
     socket.isAlive = true;
 
     socket.on("close", () => {
-      console.log("ws close");
+      console.log("WebSocket client disconnected");
     });
 
     socket.on("error", console.error)
     socket.on("pong", heartbeat)
 
-    socket.send("Welcome to WebSocketServer!");
+    // Send welcome message as status
+    socket.send(JSON.stringify({
+			type: "status",
+			content: "Connected to audio stream server"
+		}));
+    
+    console.log("WebSocket client connected");
 
 		socket.on("message", (data) => {
 			console.log("Message from client:", data.toString());
 		});
-		//setInterval(() => {
-		//	socket.send("Do you love me?");
-		//	console.log("Do you love me?");
-		//}, 1000);
   });
 
   const interval = setInterval(function ping() {
@@ -59,11 +61,30 @@ export function setupWebSocket(server) {
 export function broadcast(message) {
   if (!wss) return;
 
-  const payload = JSON.stringify(message);
+  // Send binary data directly (for audio)
+  for (const client of wss.clients) {
+    if (client.readyState === client.OPEN) {
+      try {
+        client.send(message);
+      } catch (err) {
+        console.error('Failed to send to client:', err);
+      }
+    }
+  }
+}
+
+export function broadcastStatus(type, content) {
+  if (!wss) return;
+
+  const payload = JSON.stringify({ type, content });
 
   for (const client of wss.clients) {
     if (client.readyState === client.OPEN) {
-      client.send(payload);
+      try {
+        client.send(payload);
+      } catch (err) {
+        console.error('Failed to send status to client:', err);
+      }
     }
   }
 }

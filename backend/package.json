@@ -5,7 +5,7 @@
   "main": "index.js",
   "keywords": [],
   "scripts": {
-    "dev": "nodemon --signal SIGINT index.js"
+    "dev": "node index.js"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.2.0",
