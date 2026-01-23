@@ -3,9 +3,7 @@ import sessions from "./sessions.js"
 
 export function sessionMiddleware(req, res, next) {
   let sid = req.cookies.sid;
-	console.log("middleware")
   if (!sid || !sessions.has(sid)) {
-		console.log("creating new session", sid)
     // Create new session ID
     sid = crypto.randomUUID();
 

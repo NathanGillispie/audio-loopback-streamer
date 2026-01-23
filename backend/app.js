@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Middleware goes here
-import { sessionMiddleware } from "./session.js"
+import { sessionMiddleware } from "./middleware.js"
 app.use(sessionMiddleware);
 
 // IMPORTANT: routes go after middleware
