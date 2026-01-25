@@ -14,35 +14,50 @@ export function setupWebSocket(server) {
   wss.on("connection", (socket, request) => {
     const cookies = parse(request.headers.cookie || "");
     const sid = cookies.sid;
+    
+    console.log('\n=== WebSocket Connection Attempt ===');
+    console.log('Client IP:', request.socket.remoteAddress);
+    console.log('Cookies received:', cookies);
+    console.log('Session ID (sid):', sid || 'NONE');
 
     if (!sid || !sessions.has(sid)) {
-			console.log("Closed session due to invalid sid")
-      socket.close(1008, "Invalid session.");
+      console.error('❌ Connection rejected: Invalid or missing session ID');
+      console.log('Available sessions:', Array.from(sessions.keys()));
+      socket.close(1008, "Invalid session - sid cookie missing or expired");
       return;
     }
 
     const session = sessions.get(sid);
+    console.log('✓ Session validated:', sid);
 
     socket.isAlive = true;
 
-    socket.on("close", () => {
-      console.log("WebSocket client disconnected");
+    socket.on("close", (code, reason) => {
+      console.log(`WebSocket client disconnected - Code: ${code}, Reason: ${reason || 'No reason'}`);
     });
 
-    socket.on("error", console.error)
-    socket.on("pong", heartbeat)
+    socket.on("error", (err) => {
+      console.error('WebSocket error:', err.message);
+    });
+    
+    socket.on("pong", heartbeat);
 
     // Send welcome message as status
-    socket.send(JSON.stringify({
-			type: "status",
-			content: "Connected to audio stream server"
-		}));
+    try {
+      socket.send(JSON.stringify({
+        type: "status",
+        content: "Connected to audio stream server"
+      }));
+      console.log('✓ Welcome message sent');
+    } catch (err) {
+      console.error('Failed to send welcome message:', err);
+    }
     
-    console.log("WebSocket client connected");
+    console.log('✓ WebSocket client connected successfully\n');
 
-		socket.on("message", (data) => {
-			console.log("Message from client:", data.toString());
-		});
+    socket.on("message", (data) => {
+      console.log("Message from client:", data.toString());
+    });
   });
 
   const interval = setInterval(function ping() {

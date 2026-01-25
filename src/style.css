@@ -102,6 +102,20 @@ body {
 h1 {
   font-size: 2.2rem;
   line-height: 1.1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pwa-badge {
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+  background: linear-gradient(135deg, #4ade80 0%, #10b981 100%);
+  border-radius: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 h2 {
@@ -269,6 +283,56 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.3);
 }
 
+/* PWA Install Prompt */
+.pwa-install-prompt {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.pwa-prompt-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pwa-prompt-content strong {
+  font-size: 1.1rem;
+}
+
+.pwa-prompt-content ol {
+  margin: 0;
+  padding-left: 1.5rem;
+  text-align: left;
+}
+
+.pwa-prompt-content li {
+  margin: 0.25rem 0;
+}
+
+.pwa-install-btn {
+  margin-left: auto;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .status-grid {
@@ -281,6 +345,13 @@ button:focus-visible {
   
   button {
     width: 100%;
+  }
+  
+  .pwa-install-prompt {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 12px 12px 0 0;
   }
 }
 

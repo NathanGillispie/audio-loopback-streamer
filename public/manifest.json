@@ -1,0 +1,21 @@
+{
+  "name": "Audio Loopback Streamer",
+  "short_name": "Audio Stream",
+  "description": "Stream system audio to your device in real-time",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#242424",
+  "theme_color": "#646cff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/audio.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["entertainment", "music", "utilities"],
+  "scope": "/",
+  "prefer_related_applications": false
+}
