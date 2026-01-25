@@ -5,14 +5,13 @@
   "main": "index.js",
   "keywords": [],
   "scripts": {
-    "dev": "nodemon --signal SIGINT index.js"
+    "dev": "node index.js"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.2.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
     "naudiodon": "^2.3.6",
-    "nodemon": "^3.1.11",
     "ws": "^8.19.0"
   }
 }
