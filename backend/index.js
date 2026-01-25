@@ -16,7 +16,7 @@ server.listen(port, () => {
 
 import { selectLoopbackDevice } from './devices.js';
 import portAudio from 'naudiodon';
-import { broadcast, broadcastStatus } from './websocket.js';
+import { broadcast } from './websocket.js';
 
 const loopbackDevice = await selectLoopbackDevice();
 console.log(loopbackDevice);

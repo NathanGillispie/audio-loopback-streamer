@@ -9,7 +9,7 @@ function heartbeat() {
 export function setupWebSocket(server) {
   wss = new WebSocketServer({ server });
 
-  wss.on("connection", (socket, request) => {
+  wss.on("connection", (socket) => {
     socket.isAlive = true;
 
     socket.on("close", () => {
