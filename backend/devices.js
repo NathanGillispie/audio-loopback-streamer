@@ -9,11 +9,14 @@ function deviceToString(device) {
 	return s;
 }
 
-export async function selectLoopbackDevice() {
+export function selectLoopbackDevice() {
 	const loopbackDevices = portAudio.getDevices().filter(d => {
+		// remove output-only devices
 		if (d.maxInputChannels == 0) return false;
+		// remove microphones
 		if (d.name.toLowerCase().includes("microphone")) return false;
-	  if (d.defaultSampleRate < 10000) return false;
+	  // remove headphone devices
+		if (d.defaultSampleRate < 10000) return false;
 		return true;
 	})
 
@@ -22,7 +25,7 @@ export async function selectLoopbackDevice() {
 		return null;
 	}
 
-	return await select({
+	return select({
 		message: 'Select a loopback audio device',
 		choices: loopbackDevices.map(device => {
 			return {
