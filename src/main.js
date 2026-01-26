@@ -1,7 +1,8 @@
 import './style.css'
 import { setupUI, updateStatus } from './ui.js';
 
-const socketUrl = `ws://${window.location.hostname}:3000`;
+// Use same-origin WebSocket via Vite proxy to avoid cross-origin issues on iOS Safari
+const socketUrl = `ws://${window.location.host}/ws`;
 
 const AUDIO_CONFIG = {
 	sampleRate: 48000,
@@ -133,21 +134,49 @@ function convertPCMToFloat32(pcmData) {
 
 async function iCanHasWebSocket(url) {
 	return new Promise((resolve, reject) => {
-		console.log('[WebSocket Debug] Connecting to WebSocket')
+		console.log('[WebSocket Debug] Connecting...');
 		updateStatus('websocket', 'warning', 'Connecting');
 
 		const ws = new WebSocket(url);
 		let settled = false;
 
-		ws.onopen = () => {
+		function handleConnected() {
+			clearTimeout(timeout);
+			clearInterval(readyStatePoller);
 			if (settled) return;
 			settled = true;
 			updateStatus('websocket', 'success', 'Connected');
 			console.log('[WebSocket Debug] Connection opened, ready state:', ws.readyState);
-			resolve(true);
+			resolve(ws);
+		}
+
+		// Poll readyState for iOS Safari which sometimes doesn't fire onopen
+		const readyStatePoller = setInterval(() => {
+			console.log('[WebSocket Debug] Polling readyState:', ws.readyState);
+			if (ws.readyState === WebSocket.OPEN) {
+				console.log('[WebSocket Debug] Detected OPEN via polling (onopen never fired)');
+				handleConnected();
+			}
+		}, 100);
+
+		// Timeout for connections that get stuck in CONNECTING state
+		const timeout = setTimeout(() => {
+			clearInterval(readyStatePoller);
+			if (settled) return;
+			settled = true;
+			console.error('[WebSocket Debug] Connection timeout - stuck in CONNECTING state');
+			ws.close();
+			updateStatus('websocket', 'error', 'Timeout');
+			reject(new Error('WebSocket connection timeout'));
+		}, 3000);
+
+		ws.onopen = () => {
+			handleConnected();
 		};
 
 		ws.onerror = (err) => {
+			clearTimeout(timeout);
+			clearInterval(readyStatePoller);
 			console.error('[WebSocket Debug] Error event:', err);
 			if (settled) return;
 			settled = true;
@@ -156,6 +185,8 @@ async function iCanHasWebSocket(url) {
 		};
 
 		ws.onclose = (event) => {
+			clearTimeout(timeout);
+			clearInterval(readyStatePoller);
 			const closeCodeMeanings = {
 				1000: 'Normal closure',
 				1001: 'Going away',
@@ -174,8 +205,6 @@ async function iCanHasWebSocket(url) {
 
 			if (event.code === 1006) {
 				console.error("[WebSocket Debug] Is the backend server running?")
-			} else if (event.code === 1008) {
-				console.log("[WebSocket Debug] TODO: add reconnect")
 			}
 
 			console.error(`[WebSocket Debug] Close event:`, {
@@ -233,11 +262,22 @@ function togglePlayback() {
 	}
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-	iCanHasWebSocket(socketUrl).then(() => {
-		updateStatus('websocket', 'success', 'Connected');
-	}).catch((err)=> {
-		updateStatus('websocket', 'error', `Connect: ${err}`);
-	});
+document.addEventListener("DOMContentLoaded", async () => {
+	const maxRetries = 3;
+	for (let attempt = 1; attempt <= maxRetries; attempt++) {
+		try {
+			await iCanHasWebSocket(socketUrl);
+			updateStatus('websocket', 'success', 'Connected');
+			return;
+		} catch (err) {
+			console.error(`[WebSocket] Attempt ${attempt}/${maxRetries} failed:`, err.message);
+			if (attempt === maxRetries) {
+				updateStatus('websocket', 'error', `Failed after ${maxRetries} attempts`);
+			} else {
+				updateStatus('websocket', 'warning', `Retrying (${attempt}/${maxRetries})...`);
+				await new Promise(r => setTimeout(r, 1000));
+			}
+		}
+	}
 });
 

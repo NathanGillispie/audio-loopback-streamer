@@ -8,7 +8,10 @@ export default defineConfig({
 	server: {
 		port: 8080,
 		proxy: {
-			"/stream": "http://localhost:3000"
+			"/ws": {
+				target: "ws://localhost:3000",
+				ws: true
+			}
 		}
 	}
 })

@@ -1,34 +1,53 @@
 import { WebSocketServer } from "ws"
 
 let wss;
+let connectedClients = new Set();
 
 function heartbeat() {
   this.isAlive = true;
 }
 
 export function setupWebSocket(server) {
-  wss = new WebSocketServer({ server });
+  wss = new WebSocketServer({ noServer: true });
 
-  wss.on("connection", (socket) => {
+   //Handle upgrade manually for better debugging
+  server.on('upgrade', (request, socket, head) => {
+    const clientIp = request.socket.remoteAddress;
+    console.log((new Date()).toISOString(), '[wss] upgrade request from:', clientIp);
+
+    wss.handleUpgrade(request, socket, head, (ws) => {
+      console.log((new Date()).toISOString(), '[wss] upgrade complete for:', clientIp);
+      wss.emit('connection', ws, request);
+    });
+  });
+
+  wss.on("connection", (socket, req) => {
+    const clientIp = req.socket.remoteAddress;
+    connectedClients.add(clientIp);
+    console.log((new Date()).toISOString(), "[wss] connected:", clientIp, "total:", connectedClients.size);
     socket.isAlive = true;
 
     socket.on("close", () => {
-      console.log("ws close");
+      connectedClients.delete(clientIp);
+      console.log((new Date()).toISOString(), "[wss] closed:", clientIp, "total:", connectedClients.size);
     });
 
-    socket.on("error", console.error)
-    socket.on("pong", heartbeat)
+    socket.on("error", (err) => {
+      console.error((new Date()).toISOString(), "[wss] error:", clientIp, err);
+    });
+    socket.on("pong", heartbeat);
 
-		socket.on("message", (data) => {
-			console.log("Message from client:", data.toString());
-		});
+    socket.on("message", (data) => {
+      console.log("Message from client:", data.toString());
+    });
+
+    // Send immediate ping to help iOS Safari recognize connection is open
+    //socket.send(JSON.stringify({ type: 'ping' }));
   });
 
   const interval = setInterval(function ping() {
     wss.clients.forEach(function each(ws) {
-      // Close connections that failed to "pong" the previous ping
       if (ws.isAlive === false) return ws.terminate();
-
       ws.isAlive = false;
       ws.ping();
     });
