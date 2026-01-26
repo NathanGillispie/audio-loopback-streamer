@@ -1,7 +1,7 @@
 import './style.css'
 import { setupUI, updateStatus } from './ui.js';
 
-const socketUrl = `ws://${window.location.hostname}:3000/stream`;
+const socketUrl = `ws://${window.location.hostname}:3000`;
 
 const AUDIO_CONFIG = {
 	sampleRate: 48000,
@@ -9,7 +9,6 @@ const AUDIO_CONFIG = {
 };
 
 // Application state
-let connection = null;
 let isPlaying = false;
 let audioContext;
 let audioBufferQueue = [];
@@ -133,30 +132,30 @@ function convertPCMToFloat32(pcmData) {
 }
 
 async function iCanHasWebSocket(url) {
-	try {
+	return new Promise((resolve, reject) => {
 		console.log('[WebSocket Debug] Connecting to WebSocket')
 		updateStatus('websocket', 'warning', 'Connecting');
 
-		connection = new WebSocket(url);
+		const ws = new WebSocket(url);
+		let settled = false;
 
-		connection.addEventListener('open', () => {
+		ws.onopen = () => {
+			if (settled) return;
+			settled = true;
 			updateStatus('websocket', 'success', 'Connected');
-			console.log('[WebSocket Debug] Connection opened, ready state:', connection.readyState);
-		});
+			console.log('[WebSocket Debug] Connection opened, ready state:', ws.readyState);
+			resolve(true);
+		};
 
-		connection.addEventListener('message', async (event) => {
-			if (!audioContext) return;
+		ws.onerror = (err) => {
+			console.error('[WebSocket Debug] Error event:', err);
+			if (settled) return;
+			settled = true;
+			updateStatus('websocket', 'error', 'Failed');
+			reject(err);
+		};
 
-			const data = event.data;
-			if (!(data instanceof Blob)) return;
-
-			const buffer = await data.arrayBuffer();
-			const pcmData = new Uint8Array(buffer);
-			audioBufferQueue.push(pcmData);
-			updateBufferStatus();
-		});
-
-		connection.addEventListener('close', (event) => {
+		ws.onclose = (event) => {
 			const closeCodeMeanings = {
 				1000: 'Normal closure',
 				1001: 'Going away',
@@ -170,19 +169,12 @@ async function iCanHasWebSocket(url) {
 				1011: 'Unexpected condition',
 				1015: 'TLS handshake failure'
 			};
-			
+		
 			const meaning = closeCodeMeanings[event.code] || 'Unknown reason';
 
-			// Special handling for invalid session
 			if (event.code === 1006) {
-				//addLog('error', '🔒 Session invalid! Cookie may have expired.');
-				//addLog('info', 'Will fetch new cookie on reconnect...');
-				//reconnectAttempts = 0; // Reset to fetch new cookie immediately
 				console.error("[WebSocket Debug] Is the backend server running?")
 			} else if (event.code === 1008) {
-				//addLog('error', '🔒 Session invalid! Cookie may have expired.');
-				//addLog('info', 'Will fetch new cookie on reconnect...');
-				//reconnectAttempts = 0; // Reset to fetch new cookie immediately
 				console.log("[WebSocket Debug] TODO: add reconnect")
 			}
 
@@ -195,25 +187,30 @@ async function iCanHasWebSocket(url) {
 			});
 			
 			updateStatus('websocket', 'error', `Closed (${event.code})`);
-			//attemptReconnect();
-		});
-		
-		connection.addEventListener('error', (err) => {
-			console.error('[WebSocket Debug] Error event:', err);
-		});
+			
+			if (!settled) {
+				settled = true;
+				reject(new Error(`WebSocket closed during connection: ${event.code}`));
+			}
+		};
 
-		return true;
-	} catch (error) {
-		console.error('haz no websocket connecshun :(', error);
-		return false;
-	}
+		ws.onmessage = async (event) => {
+			if (!audioContext) return;
+
+			const data = event.data;
+			if (!(data instanceof Blob)) return;
+
+			const buffer = await data.arrayBuffer();
+			const pcmData = new Uint8Array(buffer);
+			audioBufferQueue.push(pcmData);
+			updateBufferStatus();
+		};
+	});
 }
 
 // MAIN ENTRY POINT
 setupUI();
-await iCanHasWebSocket(socketUrl);
 
-// UI EVENT HANDLERS
 // Setup button handlers
 const btnStartAudio = document.getElementById('btn-start-audio');
 const btnStopAudio = document.getElementById('btn-stop-audio');
@@ -235,4 +232,12 @@ function togglePlayback() {
 		btnStopAudio.textContent = '⏸️ Pause Playback';
 	}
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+	iCanHasWebSocket(socketUrl).then(() => {
+		updateStatus('websocket', 'success', 'Connected');
+	}).catch((err)=> {
+		updateStatus('websocket', 'error', `Connect: ${err}`);
+	});
+});
 
