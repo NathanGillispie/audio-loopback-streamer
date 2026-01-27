@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^8.2.0",
-    "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
     "naudiodon": "^2.3.6",
     "ws": "^8.19.0"

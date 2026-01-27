@@ -43,7 +43,7 @@ export function setupUI() {
 			<!-- Controls -->
 			<div class="controls">
 				<button id="btn-start-audio" class="btn-primary">🎵 Start Audio</button>
-				<button id="btn-stop-audio" class="btn-warning" style="display: none;">⏸️ Pause Playback</button>
+				<button id="btn-stop-audio" class="btn-clear" style="display: none;">⏸️ Pause Playback</button>
 			</div>
 
 		</div>

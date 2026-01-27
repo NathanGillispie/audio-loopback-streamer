@@ -10,7 +10,7 @@ function heartbeat() {
 export function setupWebSocket(server) {
   wss = new WebSocketServer({ noServer: true });
 
-   //Handle upgrade manually for better debugging
+  // Handle upgrade manually for better debugging
   server.on('upgrade', (request, socket, head) => {
     const clientIp = request.socket.remoteAddress;
     console.log((new Date()).toISOString(), '[wss] upgrade request from:', clientIp);

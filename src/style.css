@@ -59,8 +59,8 @@
   font-size: 1rem;
   font-weight: 600;
   padding: 0.3rem 0.6rem;
-  border-radius: 4px;
-  display: inline-block;
+  border-radius: 5px;
+	transition: background 150ms linear, color 150ms linear;
 }
 
 .status-success {
@@ -123,7 +123,7 @@ button {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 150ms linear;
 }
 
 button:hover {
@@ -142,12 +142,12 @@ button:disabled {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #8591c8 0%, #563e80 100%);
   color: white;
 }
 
 .btn-success {
-  background: linear-gradient(135deg, #4ade80 0%, #10b981 100%);
+  background: linear-gradient(135deg, #75e59e 0%, #177a59 100%);
   color: white;
 }
 
@@ -157,8 +157,6 @@ button:disabled {
 }
 
 .btn-clear {
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
   background: rgba(255, 255, 255, 0.1);
   color: inherit;
 }

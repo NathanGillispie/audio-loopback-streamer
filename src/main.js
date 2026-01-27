@@ -36,16 +36,16 @@ function initializeAudioContext() {
 			const state = audioContext.state;
 			switch(state) {
 				case 'closed':
-					updateStatus('audioContext', 'error', state);
+					updateStatus('audioContext', 'error', 'Closed');
 					break;
 				case 'running':
-					updateStatus('audioContext', 'success', state);
+					updateStatus('audioContext', 'success', 'Running');
 					break;
 				case 'interrupted':
-					updateStatus('audioContext', 'error', state);
+					updateStatus('audioContext', 'error', 'Interrupted');
 					break;
 				case 'suspended':
-					updateStatus('audioContext', 'warning', state);
+					updateStatus('audioContext', 'warning', 'Suspended');
 					break;
 			}
 		}
@@ -157,7 +157,7 @@ async function iCanHasWebSocket(url) {
 				console.log('[WebSocket Debug] Detected OPEN via polling (onopen never fired)');
 				handleConnected();
 			}
-		}, 100);
+		}, 200);
 
 		// Timeout for connections that get stuck in CONNECTING state
 		const timeout = setTimeout(() => {
@@ -231,8 +231,10 @@ async function iCanHasWebSocket(url) {
 
 			const buffer = await data.arrayBuffer();
 			const pcmData = new Uint8Array(buffer);
-			audioBufferQueue.push(pcmData);
-			updateBufferStatus();
+			if (isPlaying) {
+				audioBufferQueue.push(pcmData);
+				updateBufferStatus();
+			}
 		};
 	});
 }
@@ -256,9 +258,13 @@ function togglePlayback() {
 	if (isPlaying) {
 		stopPlayback();
 		btnStopAudio.textContent = '▶️ Resume Playback';
+		btnStopAudio.classList.remove('btn-clear');
+		btnStopAudio.classList.add('btn-success');
 	} else {
 		startPlayback();
 		btnStopAudio.textContent = '⏸️ Pause Playback';
+		btnStopAudio.classList.remove('btn-success');
+		btnStopAudio.classList.add('btn-clear');
 	}
 }
 
@@ -271,12 +277,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 			return;
 		} catch (err) {
 			console.error(`[WebSocket] Attempt ${attempt}/${maxRetries} failed:`, err.message);
+			await new Promise(r => setTimeout(r, 1000));
 			if (attempt === maxRetries) {
-				updateStatus('websocket', 'error', `Failed after ${maxRetries} attempts`);
+				updateStatus('websocket', 'error', `Failed ${maxRetries} tries. Check server.`);
 			} else {
 				updateStatus('websocket', 'warning', `Retrying (${attempt}/${maxRetries})...`);
-				await new Promise(r => setTimeout(r, 1000));
 			}
+			await new Promise(r => setTimeout(r, 1000));
 		}
 	}
 });
