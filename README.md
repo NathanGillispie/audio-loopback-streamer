@@ -1,5 +1,7 @@
 # audio-loopback-streamer
 
+![Laptop streaming audio data to phone](.header.jpg)
+
 **🚨🚧Work in progress!!!🚧🚨**
 
 This project is intended for audio producers that want to hear what their track
@@ -21,6 +23,8 @@ For example, you won't get options for devices with "microphone" in the name. Ju
 follow the instructions on the screen. If you see it print a bunch of stuff, your
 device may not be open. It should say "Stream started" when the input device is streaming.
 
+![Screenshot of audio device selection for my computer](.selection.png)
+
 In a separate terminal, run
 ```bash
 npm run dev:frontend
@@ -28,6 +32,8 @@ npm run dev:frontend
 This should host an HTTP server on your computer. This command should return a
 few IP addresses, and you should connect to one. On Windows, I suggest setting up
 a mobile hotspot and connecting your device to your computer.
+
+![Screenshot of phone when connected to computer](.screenshot.png)
 
 ## Notes
 
