@@ -8,6 +8,8 @@ This project is intended for audio producers that want to hear what their track
 sounds like on other devices in real-time. It streams audio from your computer
 via PortAudio and WebSockets to your phone! Or really any device you want.
 
+Everything is entirely **local** and **lossless**!
+
 ## Installation & Usage
 
 Clone the repository and run `npm install` in the root directory. You need
